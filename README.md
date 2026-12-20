@@ -48,9 +48,10 @@ Browsers that can't use an SVG filter as a backdrop (Safari, Firefox) keep the c
 for less transparency get solid panels.
 → [`snippets/08-liquid-glass-lens.js`](snippets/08-liquid-glass-lens.js)
 
-The Privacy and Cookies pages are glass panes over orange water that rises as you read.
+On the Privacy and Cookies pages, each section is its own pane, and "On this page" has a mark of light that slides
+to the section you're reading.
 
-![Privacy page over the water](screenshots/privacy.jpg)
+![Privacy page](screenshots/privacy.jpg)
 
 ### My story
 A new page with no header and no footer: just **one line, drawn while you scroll**. The page travels sideways, and
