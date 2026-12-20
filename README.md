@@ -57,12 +57,13 @@ to the section you're reading.
 A new page with no header and no footer: just **one line, drawn while you scroll**. The page travels sideways, and
 in each chapter the line slows down to draw what the chapter is about. That's a toy car in a shop window in Onești,
 where I was born, then my first PC, a house in AutoCAD, a bike in the Netherlands, my projects, a basketball hoop
-and a microphone. Photos stand on the line, and the colours change from chapter to chapter.
+and a microphone. Photos stand on the line, and the colours change from chapter to chapter. At the end, all the
+photos slide past in two rows that never stop.
 
 - Every path gets a lookup table from how far you've scrolled to how much of it is drawn, so the pen moves at the
   same pace on straight lines and inside drawings. → [`snippets/09-story-line-drawing.js`](snippets/09-story-line-drawing.js)
-- Going in and out of the story has its own page change: one thick line is drawn across the screen in rows, with a
-  pen on its tip, then taken back to show the next page. It's ember going in and deep red coming out.
+- Going in and out of the story has its own page change: a thick band waves across the screen in four rows, a thin
+  line rides on it and a pen leads the way. Ember with a black line going in, black with an ember line coming out.
 - A glass bar at the bottom always lists the chapters, so you can jump to any of them.
 - The first screen says how many people opened the story. It's **one number and nothing else**: no cookie, no
   address, no time. → [`snippets/10-story-view-counter.php`](snippets/10-story-view-counter.php)
@@ -74,7 +75,8 @@ and a microphone. Photos stand on the line, and the colours change from chapter 
 
 ### On phones
 Every page is designed for a 390 px screen too. The phone menu is a dark sheet with glass tiles that tip up one
-after another, close to your thumb.
+after another, close to your thumb. On a touch screen the glass is drawn the cheap way: no blur behind it, borders
+instead of soft shadows and flat tones on the big cards, so scrolling stays smooth in Safari on an iPhone.
 
 | Home | Menu | Work | Drama RO | My story |
 |---|---|---|---|---|
