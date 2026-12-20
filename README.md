@@ -61,6 +61,8 @@ and a microphone. Photos stand on the line, and the colours change from chapter 
 
 - Every path gets a lookup table from how far you've scrolled to how much of it is drawn, so the pen moves at the
   same pace on straight lines and inside drawings. → [`snippets/09-story-line-drawing.js`](snippets/09-story-line-drawing.js)
+- Going in and out of the story has its own page change: one thick line is drawn across the screen in rows, with a
+  pen on its tip, then taken back to show the next page. It's ember going in and deep red coming out.
 - A glass bar at the bottom always lists the chapters, so you can jump to any of them.
 - The first screen says how many people opened the story. It's **one number and nothing else**: no cookie, no
   address, no time. → [`snippets/10-story-view-counter.php`](snippets/10-story-view-counter.php)
