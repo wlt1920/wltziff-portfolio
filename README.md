@@ -1,175 +1,160 @@
-# wltziff.nl — how I built my portfolio
+![wltziff.nl: how I built my portfolio](screenshots/banner.png)
 
-**Live site: [wltziff.nl](https://wltziff.nl)** · Walter (wLt), software & creative developer in the Netherlands
+**Live site: [wltziff.nl](https://wltziff.nl)**. I'm Walter (wLt), a software and creative developer in the Netherlands.
 
-This repository explains how my portfolio website was made: the idea, the design, the technical choices and a few
-pieces of the real code. The full source is kept private; the [`snippets/`](snippets) folder contains real excerpts.
+This repository shows how my portfolio is made: the idea, the design, the technical choices and some of the real
+code. The full source is private. The [`snippets/`](snippets) folder holds real excerpts from it.
 
-![Homepage hero](screenshots/home-hero.jpg)
-
----
+![Homepage](screenshots/home.jpg)
 
 ## In short
 
-- A **custom WordPress theme, written from scratch** (no page builder and no bought theme), plus a small
-  **companion plugin** that owns the portfolio data. If the theme ever changes, the projects stay.
-- **PHP 8, vanilla JavaScript, Tailwind CSS 4.** No front-end framework: the site sends only what each page needs.
-- **Every project gets a page that fits it**: a store-style page for a game, a studio page, an artist page for
-  music, a product page for software, and pages in each client's own look for websites.
-- **Live data** from the Spotify Web API, the GitHub API (releases and recent activity) and the site's own
-  analytics, cached on the server so the pages stay fast.
-- **Fast, measured**: on the homepage, LCP 0.33 s, CLS 0 and INP 16 ms in a local Chrome DevTools run (Google's
-  "good" limits are 2.5 s, 0.1 and 200 ms).
-- **Privacy first**: first-party analytics only after cookie consent, no IP addresses stored, and YouTube/Spotify
-  embeds that load nothing until you press play.
+- **A WordPress theme I wrote by hand.** No page builder and no bought theme. A small companion plugin holds the
+  projects, so they stay even if the theme changes.
+- **PHP 8, plain JavaScript and CSS.** [GSAP](https://gsap.com) (with ScrollTrigger and SplitText) does the
+  motion, [Lenis](https://lenis.darkroom.engineering) the smooth scroll and [Swup](https://swup.js.org) the page
+  transitions. There is no front-end framework.
+- **Each project has a page in its own look.** A candle shop, a taxi website, a Windows app, a game, a game studio,
+  music and soap operas each get a page that fits them.
+- **Liquid glass.** Buttons, menus and panels are glass whose edges bend what's behind them, like a thick lens.
+- **My story.** A page where one line draws my life while you scroll.
+- **Privacy first.** The site has its own analytics, and they only run after you press Accept. YouTube and Spotify
+  load nothing until you press play.
 
-## What's new (October 2026)
+## What's new (December 2026)
 
-- **AxisNex page, rebuilt for V1.2.5.** The app is now simply "AxisNex", so the page follows its wording: a
-  controller tool, with product and game names only where they describe compatibility. A red **"not affiliated"
-  notice** sits right under the title and again at the end. The page reads like a short guide: an **"On this page"**
-  row and numbered sections, from what it does to how it works under the hood.
-- **A 50-second promo video** on the AxisNex page, in a phone frame, with **chapters** you can click to jump to a
-  part. In full screen it stays 9:16, never cropped. It loads nothing until you press play.
-- **Page views from my own analytics** on the AxisNex page and on its project card. Old addresses count too
-  (INPUT ZERO → AxisNex), and the number updates even on a cached copy of the page.
-- **"Most viewed" carousel** on the Projects page, ranked by real visitors from the same analytics.
-- **"Now" on the homepage**: my latest public work on GitHub (releases, updates and new projects), right under the hero.
-- **"After hours"** on the homepage: MOOD99, my music, with live Spotify numbers.
-- **The analytics dashboard, in plain words**: an "In short" sentence at the top, every number explained, deleted
-  pages left out and renamed pages merged. More in [wltziff-analytics](https://github.com/wlt1920/wltziff-analytics).
-- **Fewer, better projects**: the YouTube channels (Secunda Fatală, Moodanele) were removed from the site;
-  LVMINNA, VioTaxi, StemVrij, KroneeQ and wltziff Analytics each have their own page.
+### A new design
+The site is now black and ember (`#ff5b2e`), with one family of type: [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk),
+very heavy and tight for the headings, calm for the text. The big **wLt** on the homepage is the logo.
 
-## The design
+| Work | About |
+|---|---|
+| ![Work](screenshots/work.jpg) | ![About](screenshots/about.jpg) |
 
-![Selected work carousel](screenshots/home-work.jpg)
+### Project pages that fly open
+When you open a project, its cover flies from the list into place and turns 3D on the way. It does the same from
+Next and Previous and from the browser's back button. Each page then takes the colours of its project.
 
-The site is about range: websites, software, a horror game, a game studio and music. The design had to hold all
-of that without looking like five different sites, so the base stays the same and each project adds its own colour.
+| LVMINNA | AxisNex |
+|---|---|
+| ![LVMINNA](screenshots/lvminna.jpg) | ![AxisNex](screenshots/axisnex.jpg) |
 
-- **Dark and editorial.** Large condensed headings (Anton), a monospace font for labels and metadata, and lots of
-  space. The type does the work, so there's very little decoration.
-- **One accent per project.** Each project has an accent colour that tints its page and its slide in the homepage
-  carousel. MOOD99 uses Spotify green, AxisNex the orange of the app, StemVrij violet, VioTaxi taxi yellow and
-  LVMINNA candle gold.
-- **Motion with a purpose.** Headlines come in letter by letter, sections rise in as you scroll, and the carousel
-  slides have depth. Every animation uses transform and opacity only (see [Performance](#performance)), and
-  `prefers-reduced-motion` turns all of it off.
-- **Mobile first.** Every layout is designed for a 390 px phone screen too, not just shrunk down to fit.
+### Liquid glass, everywhere
+The buttons, the phone menu, the cookie notice, the project picker and the bars are panes of glass. CSS draws the
+pane: a clear fill and light caught on the rim. JavaScript adds what CSS can't do. Each pane gets an **SVG
+displacement map made for its exact size**, used inside its `backdrop-filter`, so the edges bend the page behind
+them. The light on the glass follows the pointer, and pressing a button makes the glass squish a little.
+Browsers that can't use an SVG filter as a backdrop (Safari, Firefox) keep the clear frosted pane. People who ask
+for less transparency get solid panels.
+→ [`snippets/08-liquid-glass-lens.js`](snippets/08-liquid-glass-lens.js)
 
-| Software product page | Music artist page | Game page |
-|---|---|---|
-| ![AxisNex](screenshots/axisnex.jpg) | ![MOOD99](screenshots/mood99.jpg) | ![The World Below](screenshots/game-page.jpg) |
+The Privacy and Cookies pages are glass panes over orange water that rises as you read.
 
-| Projects index | Mobile: homepage | Mobile: product page |
-|---|---|---|
-| ![Projects](screenshots/projects.jpg) | ![Mobile home](screenshots/mobile-home.jpg) | ![Mobile AxisNex](screenshots/mobile-axisnex.jpg) |
+![Privacy page over the water](screenshots/privacy.jpg)
 
-> Screenshots from 3 October 2026. The AxisNex page has been redesigned since (see [What's new](#whats-new-october-2026)).
+### My story
+A new page with no header and no footer: just **one line, drawn while you scroll**. The page travels sideways, and
+in each chapter the line slows down to draw what the chapter is about. That's a toy car in a shop window in Onești,
+where I was born, then my first PC, a house in AutoCAD, a bike in the Netherlands, my projects, a basketball hoop
+and a microphone. Photos stand on the line, and the colours change from chapter to chapter.
+
+- Every path gets a lookup table from how far you've scrolled to how much of it is drawn, so the pen moves at the
+  same pace on straight lines and inside drawings. → [`snippets/09-story-line-drawing.js`](snippets/09-story-line-drawing.js)
+- A glass bar at the bottom always lists the chapters, so you can jump to any of them.
+- The first screen says how many people opened the story. It's **one number and nothing else**: no cookie, no
+  address, no time. → [`snippets/10-story-view-counter.php`](snippets/10-story-view-counter.php)
+- With reduced motion, the chapters simply stand one under the other, fully drawn.
+
+| A toy car in a shop window | The kid who danced |
+|---|---|
+| ![My story: the car](screenshots/story-car.jpg) | ![My story: basketball](screenshots/story-dance.jpg) |
+
+### On phones
+Every page is designed for a 390 px screen too. The phone menu is a dark sheet with glass tiles that tip up one
+after another, close to your thumb.
+
+| Home | Menu | Work | Drama RO | My story |
+|---|---|---|---|---|
+| ![Home](screenshots/mobile-home.jpg) | ![Menu](screenshots/mobile-menu.jpg) | ![Work](screenshots/mobile-work.jpg) | ![Drama RO](screenshots/mobile-drama.jpg) | ![My story](screenshots/mobile-story.jpg) |
+
+### Projects on the site now
+Drama RO and DramaRO Studio (soap operas about fruit), wltziff Analytics, AxisNex, LVMINNA, VioTaxi, KroneeQ,
+The World Below and MOOD99.
 
 ## How it's built
 
 ```text
 WordPress (PHP 8)
-├── Companion plugin "WLT Projects"   custom post type for projects, categories, project fields (portable data)
-└── Theme "WLT"
-    ├── front-page.php                hero, "Now" from GitHub, selected work, "After hours", marquee
-    ├── single-wlt_project.php        picks the presentation: web / video / music / game, or a custom page
+├── Companion plugin "WLT Projects"   projects, categories and their fields (the data stays if the theme changes)
+└── Theme "WLT" (classic PHP templates)
+    ├── front-page.php, page-about.php, page-my-story.php, page.php, archive-wlt_project.php
+    ├── single-wlt_project.php          picks the page for each project
     ├── inc/
-    │   ├── axisnex.php               software product page (live GitHub release, promo video, page views)
-    │   ├── reviews.php               reviews without accounts, with anti-spam
-    │   ├── mood99.php, spotify.php   artist page with live Spotify data
-    │   ├── youtube.php               homepage "After hours" (MOOD99, live numbers)
-    │   ├── github.php                homepage "Now": latest releases, updates and new projects
-    │   ├── game.php, kroneeq.php     store-style game page and the studio page
-    │   ├── lvminna.php, viotaxi.php,
-    │   │   stemvrij.php              project pages in each brand's own look
-    │   ├── analytics.php             first-party analytics (consent only), page views, "most viewed"
-    │   ├── analytics-page.php        the wltziff Analytics project page
-    │   └── seo.php                   structured data and sitemap extras
-    ├── assets/tailwind/site.css      source styles (Tailwind CSS 4), compiled into assets/css/main.css
-    └── assets/js/main.js             all page behaviour, one file, no framework
+    │   ├── pages/                      one file per project page (axisnex, lvminna, viotaxi, drama, mood99, ...)
+    │   ├── story.php, story-art.php    the project covers and the shared parts of project pages
+    │   ├── analytics.php               first-party analytics (after consent), the dashboard, the story counter
+    │   ├── reviews.php                 reviews without accounts, with anti-spam
+    │   ├── github.php, spotify.php     live data, cached on the server
+    │   └── seo.php                     structured data and sitemap extras
+    └── assets/
+        ├── css/   proof.css (the design), glass.css (liquid glass), story.css, my-story.css
+        └── js/    proof.js (motion, page flight), glass.js, my-story.js, consent.js
 ```
 
-- **Page transitions** with [Swup](https://swup.js.org): links swap only the content, so moving between pages feels
-  like an app. Every feature has a matching cleanup, so nothing keeps running after you leave a page.
-- **Carousels** with [Swiper](https://swiperjs.com), loaded only on pages that have one.
-- **Build**: Tailwind's standalone compiler (its SHA-256 is checked before it runs), terser for the JavaScript, and a
-  small Puppeteer script that extracts the homepage's critical CSS.
-- **Hosting**: Hostinger with the LiteSpeed page cache. Pages with live numbers are cached for 15 minutes, the
-  site's own API answers are never cached, and a new review clears its page from the cache right away.
+- **Page transitions** with Swup: links swap only the content. Everything a page starts (GSAP tweens,
+  ScrollTriggers, observers, the glass) is cleaned up when you leave it.
+- **Motion** changes only `transform` and `opacity`, and loops pause when they're off screen.
+  `prefers-reduced-motion` turns the movement off everywhere.
+- **Hosting** on Hostinger.
 
 ## Features worth a look
 
-### Reviews without accounts — and without spam
-On the [AxisNex page](https://wltziff.nl/projects/axisnex/) anyone can leave a star rating, a name and a short
-review. There is no sign-up, so the anti-spam has to work without one:
+### Reviews without accounts, and without spam
+On the [AxisNex page](https://wltziff.nl/projects/axisnex/) anyone can leave a star rating and a short review.
+There's no sign-up, so the anti-spam works without one:
 
-- **One review per person**: a salted hash of the IP address *and* a random token kept in the browser. If either one
-  has posted before, the review is refused. The raw IP address is never stored.
-- **Bots**: a hidden honeypot field, a minimum time spent on the form, no links allowed, and length limits.
-- **Floods**: at most 30 new reviews per hour for the whole site, even if they come from many different addresses.
-- Reviews are saved as WordPress comments of their own type, so they can be moderated in the normal admin.
+- One review per person, checked with a salted hash of the IP address and a random token in the browser.
+- A honeypot field, a minimum time on the form, no links and length limits.
+- At most 30 new reviews per hour for the whole site.
 
 → [`snippets/02-reviews-no-account-anti-spam.php`](snippets/02-reviews-no-account-anti-spam.php)
 
-### Live data, cached carefully
-The MOOD99 page lists every release as soon as it's out on Spotify. The AxisNex page always shows the newest
-version, installer size and SHA-256 from GitHub, and its download button always points at the newest installer,
-even on a cached copy of the page. The homepage's "Now" follows my GitHub activity. Each source is cached on the
-server and each has a fallback, so a slow API never slows the page down.
+### Analytics I wrote myself
+Visits are only counted after you press Accept. No IP addresses are stored, and visits are deleted after 30 days.
+Anyone can delete their own visits with their visit number. Read more in [wltziff-analytics](https://github.com/wlt1920/wltziff-analytics).
 
+### Live data, cached carefully
+The AxisNex page always shows the newest release from GitHub, and the MOOD99 page lists every song as soon as
+it's on Spotify. Each source is cached on the server and has a fallback, so a slow API never slows the page down.
 → [`snippets/06-live-github-release.php`](snippets/06-live-github-release.php),
 [`snippets/07-spotify-api-cache.php`](snippets/07-spotify-api-cache.php)
 
 ### Privacy-first embeds
-YouTube and Spotify players are shown as a poster with a play button. Nothing loads from YouTube or Spotify (no
-cookies, no IP address sent) until the visitor presses play, and then YouTube loads from its no-cookie domain.
-
+YouTube and Spotify players are a poster with a play button. Nothing loads from them until you press play.
 → [`snippets/03-privacy-first-embeds.php`](snippets/03-privacy-first-embeds.php)
-
-## Performance
-
-I made every choice below after measuring with Chrome's performance tools, including on a CPU slowed down six times
-and on emulated phones:
-
-- **Native scrolling.** A JavaScript smooth-scroll library moved every scroll frame onto the main thread. Without
-  it, scrolling runs on the browser's compositor and stays smooth even while scripts are busy.
-- **Compositor-only animation.** Animations change only `transform` and `opacity`. The letter-by-letter hero uses
-  the Web Animations API, so JavaScript only starts the animations and the GPU runs them.
-  → [`snippets/01-hero-letter-animation.js`](snippets/01-hero-letter-animation.js)
-- **No backdrop blur and no masks on large animated layers.** A blur behind a fixed bar has to be redrawn on every
-  scroll frame, which phones struggle with. Glass effects use solid, slightly transparent backgrounds instead.
-- **Animations pause off screen.** Looping animations (pulsing dots, equalisers) stop while their section isn't
-  visible. → [`snippets/05-scroll-reveal-and-offscreen-pause.js`](snippets/05-scroll-reveal-and-offscreen-pause.js)
-- **Critical CSS on the homepage.** The first screen's CSS is inlined and the full stylesheet loads without
-  blocking the first paint. → [`snippets/04-critical-css.php`](snippets/04-critical-css.php)
-- **Light pages**: WordPress' unused block styles are removed, scripts are deferred, images are lazy-loaded with
-  explicit sizes (no layout shift), and the main hero image and font are preloaded.
 
 ## Accessibility
 
-- `prefers-reduced-motion` is respected everywhere.
-- Headings animated letter by letter also contain the full sentence for screen readers.
-- Keyboard focus is always visible, and the carousels work with arrow keys.
-- Text colours are chosen for WCAG AA contrast on the dark background.
+- `prefers-reduced-motion` and `prefers-reduced-transparency` are respected.
+- Keyboard focus is always visible. The story's chapter list works with the keyboard and closes with Esc.
+- Text colours are chosen for WCAG AA contrast on each page's own colours.
 
 ## Snippets
 
 | File | What it shows |
 |---|---|
-| [`01-hero-letter-animation.*`](snippets) | Letter-by-letter headline: PHP markup, CSS intro and compositor-only rotation in JS |
 | [`02-reviews-no-account-anti-spam.php`](snippets/02-reviews-no-account-anti-spam.php) | REST API for reviews, one per person, anti-spam |
-| [`03-privacy-first-embeds.php`](snippets/03-privacy-first-embeds.php) | Click-to-load YouTube/Spotify with cached oEmbed |
+| [`03-privacy-first-embeds.php`](snippets/03-privacy-first-embeds.php) | Click-to-load YouTube and Spotify with cached oEmbed |
 | [`04-critical-css.php`](snippets/04-critical-css.php) | Inlined critical CSS with a non-blocking full stylesheet |
-| [`05-scroll-reveal-and-offscreen-pause.js`](snippets/05-scroll-reveal-and-offscreen-pause.js) | Scroll reveal and pausing animations off screen |
 | [`06-live-github-release.php`](snippets/06-live-github-release.php) | Newest release from the GitHub API, cached, with a fallback |
 | [`07-spotify-api-cache.php`](snippets/07-spotify-api-cache.php) | Spotify Web API (Client Credentials) with a cached token |
+| [`08-liquid-glass-lens.js`](snippets/08-liquid-glass-lens.js) | Liquid glass: an SVG displacement map per pane, used as a backdrop filter |
+| [`09-story-line-drawing.js`](snippets/09-story-line-drawing.js) | My story: drawing one SVG line at an even pace while you scroll |
+| [`10-story-view-counter.php`](snippets/10-story-view-counter.php) | A view counter that stores one number and nothing about who |
 
 ---
 
-**Contact**: [wltziff.nl](https://wltziff.nl) · [LinkedIn](https://www.linkedin.com/in/walter-argint-636b53263/) ·
+**Contact**: [wltziff.nl](https://wltziff.nl), [LinkedIn](https://www.linkedin.com/in/walter-argint-636b53263/),
 wltcollabs@gmail.com
 
-© 2026 Walter (wLt). The code excerpts are shown for reference; please don't reuse them without asking.
+© 2026 Walter (wLt). The code excerpts are shown for reference. Please don't reuse them without asking.
